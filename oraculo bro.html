@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Oráculo Botánico</title>
+
+<style>
+body{
+  margin:0;
+  padding:0;
+  background:
+    radial-gradient(circle at 20% 80%, rgba(124,255,178,0.08), transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(124,255,178,0.06), transparent 45%),
+    #07110d;
+  font-family: Georgia, serif;
+  color:#e6f2ea;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  overflow:hidden;
+}
+
+body::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    repeating-radial-gradient(
+      circle at bottom,
+      rgba(124,255,178,0.05) 0px,
+      rgba(124,255,178,0.05) 1px,
+      transparent 2px,
+      transparent 14px
+    );
+  opacity:0.35;
+  pointer-events:none;
+}
+
+.container{
+  position:relative;
+  width:520px;
+  background:#0d1e18;
+  padding:40px;
+  border-radius:28px;
+  box-shadow:
+    0 0 40px rgba(124,255,178,.25),
+    0 30px 80px rgba(0,0,0,.7);
+  text-align:center;
+  z-index:2;
+}
+
+.container::after{
+  content:"";
+  position:absolute;
+  inset:-20px;
+  border-radius:40px;
+  background:radial-gradient(circle, rgba(124,255,178,0.15), transparent 70%);
+  z-index:-1;
+}
+
+h1{
+  color:#7cffb2;
+  letter-spacing:3px;
+  margin-bottom:8px;
+  text-shadow:
+    0 0 8px rgba(124,255,178,.6),
+    0 0 18px rgba(124,255,178,.3);
+}
+
+.manifiesto{
+  font-size:0.95em;
+  opacity:0.85;
+  margin-bottom:24px;
+}
+
+button{
+  padding:14px 36px;
+  border-radius:999px;
+  border:none;
+  background:#7cffb2;
+  color:#04110b;
+  cursor:pointer;
+  font-size:13px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  box-shadow:
+    0 0 10px rgba(124,255,178,.8),
+    0 0 25px rgba(124,255,178,.4);
+  transition:0.3s ease;
+}
+
+button:hover{
+  transform:scale(1.06);
+  box-shadow:
+    0 0 16px rgba(124,255,178,1),
+    0 0 40px rgba(124,255,178,.6);
+}
+
+button:disabled{
+  opacity:0.5;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+
+.card{
+  background:#f4faf6;
+  color:#0c1c15;
+  margin-top:32px;
+  padding:30px;
+  border-radius:22px;
+  text-align:left;
+  box-shadow:
+    inset 0 0 0 1px rgba(124,255,178,.3),
+    0 0 25px rgba(124,255,178,.35);
+}
+
+.card h2{
+  margin:0 0 12px 0;
+  letter-spacing:2px;
+  color:#0a3b28;
+}
+
+.familia{
+  font-size:0.75em;
+  text-transform:uppercase;
+  opacity:0.6;
+  margin-bottom:10px;
+}
+
+.section{
+  margin-top:14px;
+  font-size:0.95em;
+}
+
+.section em{
+  font-style:italic;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>ORÁCULO BOTÁNICO</h1>
+
+  <div class="manifiesto">
+    No responde preguntas.<br>
+    Activa procesos creativos.
+  </div>
+
+  <button id="btnConsultar" onclick="consultar()">Consultar</button>
+
+  <div id="resultado"></div>
+</div>
+
+<script>
+const cartas = [
+{familia:"Raíces", titulo:"ENRAIZAMIENTO", texto:"Crear no es avanzar. Es primero sostenerse.", pregunta:"¿Desde dónde estás creando?", practica:"Antes de producir, apoyá el cuerpo. Durante 3 minutos no hagas nada creativo."},
+{familia:"Raíces", titulo:"MEMORIA", texto:"Todo gesto viene de otro gesto.", pregunta:"¿Qué recuerdo está operando en esta obra?", practica:"Usá un recuerdo menor y traducilo sin narrarlo."},
+{familia:"Raíces", titulo:"HAMBRE", texto:"El deseo no es urgencia. Es dirección.", pregunta:"¿Qué te falta hoy para crear?", practica:"Trabajá con escasez voluntaria."},
+{familia:"Raíces", titulo:"HERIDA", texto:"Lo dañado también sostiene.", pregunta:"¿Qué parte frágil evitás usar?", practica:"Usá un error recurrente como regla."},
+{familia:"Raíces", titulo:"ADAPTACIÓN", texto:"La forma cambia para poder vivir.", pregunta:"¿Qué ajuste mínimo permitiría continuar?", practica:"Cambiá una sola variable."},
+{familia:"Raíces", titulo:"SILENCIO", texto:"No todo pide respuesta.", pregunta:"¿Qué pasaría si no agregaras nada más?", practica:"Dejá una parte vacía."},
+{familia:"Raíces", titulo:"NUTRICIÓN", texto:"Crear también es recibir.", pregunta:"¿Qué te está alimentando hoy?", practica:"Incorporá algo externo antes de crear."},
+{familia:"Raíces", titulo:"LATENCIA", texto:"No todo proceso pide acción.", pregunta:"¿Qué está vivo en vos sin forma?", practica:"Trabajá alrededor de una idea no lista."},
+
+{familia:"Tallos", titulo:"CRECIMIENTO", texto:"Crecer no es acelerar.", pregunta:"¿Qué necesita continuidad?", practica:"Repetí una acción mínima 10 minutos."},
+{familia:"Tallos", titulo:"TENSIÓN", texto:"La forma aparece donde algo resiste.", pregunta:"¿Dónde forzás el proceso?", practica:"Exagerá el punto rígido."},
+{familia:"Tallos", titulo:"RITMO", texto:"El ritmo organiza el sentido.", pregunta:"¿Qué pulso gobierna tu trabajo?", practica:"Alterná acción y pausa."},
+{familia:"Tallos", titulo:"DERIVA", texto:"No toda desviación es error.", pregunta:"¿Qué pasaría si no corrigieras?", practica:"Seguí una decisión equivocada."},
+{familia:"Tallos", titulo:"REPETICIÓN", texto:"Repetir es profundizar.", pregunta:"¿Qué gesto insiste?", practica:"Repetí con mínima variación."},
+{familia:"Tallos", titulo:"FRAGILIDAD", texto:"Lo débil sostiene forma.", pregunta:"¿Qué es inestable?", practica:"Trabajá con lo que menos controlás."},
+{familia:"Tallos", titulo:"ORIENTACIÓN", texto:"Crecer es elegir dirección.", pregunta:"¿Qué estás siguiendo?", practica:"Trabajá en dirección opuesta."},
+{familia:"Tallos", titulo:"RESISTENCIA", texto:"No todo obstáculo se elimina.", pregunta:"¿Qué límite da forma?", practica:"Imponé una regla estricta."},
+
+{familia:"Hojas", titulo:"ATENCIÓN", texto:"La atención es cuidado.", pregunta:"¿Dónde está tu atención?", practica:"Focalizá un detalle mínimo."},
+{familia:"Hojas", titulo:"RESONANCIA", texto:"Algo vibra por otra cosa.", pregunta:"¿Qué responde en vos?", practica:"Producí una respuesta."},
+{familia:"Hojas", titulo:"VIBRACIÓN", texto:"Algunas cosas se sienten.", pregunta:"¿Qué sensación antecede?", practica:"Dejá que el cuerpo decida."},
+{familia:"Hojas", titulo:"INTERFERENCIA", texto:"La claridad también tiene ruido.", pregunta:"¿Qué interrumpe?", practica:"Introducí una distracción."},
+{familia:"Hojas", titulo:"SINTONÍA", texto:"Ajustar es encontrar frecuencia.", pregunta:"¿Con qué sintonizar?", practica:"Imitá un ritmo externo."},
+{familia:"Hojas", titulo:"ECO", texto:"Lo que hacés vuelve.", pregunta:"¿Qué retorna?", practica:"Intervení algo previo."},
+{familia:"Hojas", titulo:"SUPERPOSICIÓN", texto:"Las capas conviven.", pregunta:"¿Qué capas hay?", practica:"Trabajá dos capas."},
+{familia:"Hojas", titulo:"TRADUCCIÓN", texto:"Percibir es transformar.", pregunta:"¿Qué traducís?", practica:"Traducí entre disciplinas."},
+
+{familia:"Flores", titulo:"APARICIÓN", texto:"Algo se deja ver.", pregunta:"¿Qué está listo?", practica:"Mostrá un fragmento."},
+{familia:"Flores", titulo:"VULNERABILIDAD", texto:"Lo expuesto es fuerza.", pregunta:"¿Qué evitás mostrar?", practica:"Mostrá lo incompleto."},
+{familia:"Flores", titulo:"ATRACCIÓN", texto:"No todo es lógico.", pregunta:"¿Qué atrae?", practica:"Elegí intuitivamente."},
+{familia:"Flores", titulo:"EXCESO", texto:"Cuando sobra, se revela.", pregunta:"¿Dónde hay más?", practica:"Exagerá un elemento."},
+{familia:"Flores", titulo:"CELEBRACIÓN", texto:"Crear puede ser goce.", pregunta:"¿Qué celebrar?", practica:"Producí sin objetivo."},
+{familia:"Flores", titulo:"SINGULARIDAD", texto:"Lo propio no se reemplaza.", pregunta:"¿Qué es irrepetible?", practica:"Llevá todo hacia eso."},
+{familia:"Flores", titulo:"FRAGANCIA", texto:"Se siente antes de verse.", pregunta:"¿Qué queda flotando?", practica:"Reducí a lo esencial."},
+{familia:"Flores", titulo:"OFRECIMIENTO", texto:"Crear es dar sin garantía.", pregunta:"¿Qué ofrecer?", practica:"Compartí sin pedir devolución."},
+
+{familia:"Frutos", titulo:"GERMINACIÓN", texto:"Algo comienza.", pregunta:"¿Qué puede nacer?", practica:"Usá un resto."},
+{familia:"Frutos", titulo:"MADUREZ", texto:"No todo mejora.", pregunta:"¿Qué ya está?", practica:"Declaralo terminado."},
+{familia:"Frutos", titulo:"DISPERSIÓN", texto:"No todo crece ahí.", pregunta:"¿Dónde circularía?", practica:"Imaginá otro contexto."},
+{familia:"Frutos", titulo:"PROPAGACIÓN", texto:"Compartir transforma.", pregunta:"¿Qué replicar?", practica:"Enseñá el proceso."},
+{familia:"Frutos", titulo:"REPOSO", texto:"Pausar es ciclo.", pregunta:"¿Qué necesita pausa?", practica:"No intervenir."},
+{familia:"Frutos", titulo:"CICLO CERRADO", texto:"Terminar es soltar.", pregunta:"¿Qué cumplió?", practica:"Archivá o descartá."},
+{familia:"Frutos", titulo:"CONTAMINACIÓN", texto:"Toda obra afecta.", pregunta:"¿Qué altera?", practica:"Observá el impacto."},
+{familia:"Frutos", titulo:"DON", texto:"Crear deja algo.", pregunta:"¿Qué queda?", practica:"Formulá un aprendizaje."}
+];
+
+function hoyFecha(){
+  const hoy = new Date();
+  return hoy.getFullYear() + "-" +
+         String(hoy.getMonth()+1).padStart(2,'0') + "-" +
+         String(hoy.getDate()).padStart(2,'0');
+}
+
+function consultar(){
+  const fechaGuardada = localStorage.getItem("oraculo_fecha");
+  const hoy = hoyFecha();
+
+  if(fechaGuardada === hoy){
+    document.getElementById("resultado").innerHTML = `
+      <div class="card">
+        <h2>Hoy ya consultaste</h2>
+        <div class="section">
+          El proceso creativo ya fue activado.<br>
+          Volvé mañana para otra carta.
+        </div>
+      </div>
+    `;
+    document.getElementById("btnConsultar").disabled = true;
+    return;
+  }
+
+  const c = cartas[Math.floor(Math.random()*cartas.length)];
+
+  document.getElementById("resultado").innerHTML = `
+    <div class="card">
+      <div class="familia">${c.familia}</div>
+      <h2>${c.titulo}</h2>
+      <div class="section"><em>${c.texto}</em></div>
+      <div class="section">${c.pregunta}</div>
+      <div class="section" style="opacity:0.85;">${c.practica}</div>
+    </div>
+  `;
+
+  localStorage.setItem("oraculo_fecha", hoy);
+  document.getElementById("btnConsultar").disabled = true;
+}
+
+window.onload = function(){
+  if(localStorage.getItem("oraculo_fecha") === hoyFecha()){
+    document.getElementById("btnConsultar").disabled = true;
+  }
+}
+</script>
+
+</body>
+</html>
